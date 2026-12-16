@@ -131,8 +131,15 @@ public class MainActivity extends Activity {
                 }
                 b.append("Requested package: ").append(requested).append('\n')
                  .append("Present in target user's result: ").append(found).append('\n');
+                if (found) {
+                    ApplicationInfo targetApp = targetPm.getApplicationInfo(requested, 0);
+                    int targetPackageUid = targetApp.uid;
+                    b.append("Target package UID: ").append(targetPackageUid).append('\n')
+                     .append("Target package userId: ").append(targetPackageUid / 100000).append('\n')
+                     .append("Target package appId: ").append(targetPackageUid % 100000).append('\n');
+                }
             }
-            b.append("\nFirst 40 returned packages:\n");
+            b.append("\n");
             for (int i = 0; i < Math.min(40, apps.size()); i++) {
                 b.append(" • ").append(apps.get(i).packageName).append('\n');
             }
