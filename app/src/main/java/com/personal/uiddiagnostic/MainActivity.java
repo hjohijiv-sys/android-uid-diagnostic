@@ -86,8 +86,8 @@ public class MainActivity extends Activity {
 
     private void showIdentity() {
         int uid = Process.myUid();
-        int userId = UserHandle.getUserId(uid);
-        int appId = UserHandle.getAppId(uid);
+        int userId = uid / 100000;
+        int appId = uid % 100000;
         StringBuilder b = new StringBuilder();
         b.append("PROCESS IDENTITY\n")
          .append("Package: ").append(getPackageName()).append('\n')
@@ -107,15 +107,16 @@ public class MainActivity extends Activity {
         try {
             int targetUser = Integer.parseInt(userInput.getText().toString().trim());
             int callerUid = Process.myUid();
-            int callerAppId = UserHandle.getAppId(callerUid);
-            int targetUidForSameAppId = UserHandle.getUid(targetUser, callerAppId);
+            int callerUserId = callerUid / 100000;
+            int callerAppId = callerUid % 100000;
+            int targetUidForSameAppId = (targetUser * 100000) + callerAppId;
             b.append("Caller UID: ").append(callerUid).append('\n')
-             .append("Caller userId/appId: ").append(UserHandle.getUserId(callerUid)).append(" / ").append(callerAppId).append('\n')
+             .append("Caller userId/appId: ").append(callerUserId).append(" / ").append(callerAppId).append('\n')
              .append("Probe userId: ").append(targetUser).append('\n')
              .append("Same appId mapped to target user UID: ").append(targetUidForSameAppId).append("\n\n");
 
             Method createAsUser = Context.class.getMethod("createContextAsUser", UserHandle.class, int.class);
-            Context targetContext = (Context) createAsUser.invoke(this, UserHandle.of(targetUser), 0);
+            Context targetContext = (Context) createAsUser.invoke(this, UserHandle.getUserHandleForUid(targetUser * 100000), 0);
             PackageManager targetPm = targetContext.getPackageManager();
             List<ApplicationInfo> apps = targetPm.getInstalledApplications(0);
             Collections.sort(apps, Comparator.comparing(a -> a.packageName));
